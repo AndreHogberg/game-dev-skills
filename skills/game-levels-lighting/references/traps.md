@@ -39,7 +39,8 @@
 
 | Symptom | Cause | Cure |
 |---|---|---|
-| Ring or blood climbs up a pillar; coloured patch inside a see-through one | projected decals hit everything in their box | no decals on things taller than knee height |
+| Ring or blood climbs up a pillar | projected decals hit everything in their box | no decals on things taller than knee height |
+| Coloured patch inside a see-through (dithered) thing beside a figure | a decal that takes its line width from screen derivatives (`fwidth`, `ddx`): depth jumps from pixel to pixel there and the line becomes as wide as the decal | clamp the width, for us `clamp(fwidth(r) * 1.25, 0.03, 0.08)` of the radius; switching decals off for tall things did *not* cure it |
 | Glow hangs in the air where a lamp faded out | emission is not part of the fade | multiply glow by the same share |
 | Rack, shelf, sign never seen | stands behind something as the camera sees it | camera side, or beside |
 | Tops of skulls, backs of heads at the lower edge | steeper angle there | turn or tip by position |
@@ -72,4 +73,4 @@
 | New prop looks foreign | tuned alone | beside two accepted ones, in the zone's light |
 | Old fault blamed on light | fault in the sheet of the model | look at the unlit colour first; then at the light |
 
-A quick way to find the guilty one: photograph the same view with one part switched off each time (sun, sky, local lights, reflections, global light, decals, transparent things, the thing itself). We guessed for an hour about a pink patch; six pictures answered it.
+A quick way to find the guilty one: photograph the same view with one part switched off each time (sun, sky, local lights, reflections, global light, decals, transparent things, the thing itself). We guessed for an hour about a pink patch; six pictures named the decal. Why it did that stood in its material: a switch names the part, not yet the cause, and our first cure was wrong.

@@ -27,7 +27,8 @@ Versions change; check what you use. Names in `code` are the engine's own.
 
 ## Decals
 
-`receives_decals = False` on all static meshes taller than half a metre. Rings, blood and telegraphs otherwise run up walls, and shine inside of see-through things.
+`receives_decals = False` on all static meshes taller than half a metre. Rings, blood and telegraphs otherwise run up walls.
+In the material of a decal never use `fwidth` or `ddx` without an upper limit: over a masked, dithered mesh they explode and paint a coloured patch as large as the decal.
 
 ## Building by script
 

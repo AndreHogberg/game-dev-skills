@@ -171,7 +171,7 @@ Ground before props, because every prop is judged on it. We did light too early,
 | Puddles look like torn paper, or like blue film, or like a shadow | sharp clouds mirrored; too even a colour; no rim | mirror a blurred sky, half as bright, soft wet rim around |
 | Floor swallows feet, figures float | relief above the zero line; no contact | relief goes *down* from the walking height; contact spot plus one clear shadow |
 | Hut in the lake, rock on the road, people in the air | placed by numbers, judged from the play camera only | one picture from straight above after every build, `points.py --along` |
-| Pink patch inside a see-through pillar | the ring at a figure's feet is a projected decal and climbed the pillar | switch decals off for everything taller than knee height |
+| Coloured patch inside a see-through pillar | the ring at the figure's feet takes the width of its line from `fwidth`; where a dithered thing jumps in depth from pixel to pixel, that width grows as large as the ring | limit the width in the material of the ring |
 | Backs of heads, tops of signs | modelled for eye level, seen from above | tip them; at the near edge of the picture the camera looks down much steeper than in the middle |
 
 All of them, with details and the engine ones: `references/traps.md`. Look there first when something is odd.
