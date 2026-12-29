@@ -20,6 +20,7 @@ Leave out `-g` to install into the current project only.
 | Skill | What it covers |
 |---|---|
 | [`game-director`](skills/game-director/SKILL.md) | Leading a whole game: deciding the look, order of work, many agents, review rounds, hand-over |
+| [`game-ui`](skills/game-ui/SKILL.md) | Screens, HUD, icons, frames, fonts, sizes |
 
 ## Still being written
 
@@ -31,7 +32,6 @@ Leave out `-g` to install into the current project only.
 - `game-sound-design`: Effects, ambience and music from real recordings
 - `game-voice-lines`: Announcer and character voices, from casting to the mix
 - `game-levels-lighting`: Zones, ground, set dressing and light
-- `game-ui`: Screens, HUD, icons, frames, fonts, sizes
 - `game-combat-feel`: Camera, hits, telegraphs, deaths, feedback
 - `unreal-game-engineering`: Rules, tests, bots, network, builds, packaging and speed in Unreal
 

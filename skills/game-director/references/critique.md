@@ -4,7 +4,7 @@ One person looks at the whole game as a player sees it and hands back a short, r
 ready to be worked on. Hold a round when most pieces are in and everybody only sees their own; again after the cures.
 
 It worked for us with one critic, stills from the finished levels and ten findings; the list became the next work order.
-No second round was finished when this was written: what is said about repeating is a plan.
+We have done two rounds on one game. What the second one taught is at the end.
 
 ## What a good list looks like
 
@@ -17,15 +17,16 @@ No second round was finished when this was written: what is said about repeating
 
 **1. Collect the newest pictures of what the player sees.** Every zone from the game camera, then menu, character or
 level choice, loading, victory and defeat. The views beside the play are easily forgotten, though everybody sees them.
-Write down the time of each picture. Look in the project's art bible for what was intended.
+Write down the time of each picture and copy it into your own folder: others tidy up, and one of ours was gone minutes
+after we had measured it. Look in the project's art bible for what was intended.
 
 **2. Choose the yardstick.** Three or four pieces that are plainly the best in the game. Everything else is compared
 with them, not with a famous game or a painting in your head: "as good as our best house" can be reached by this team.
 
 **3. Look at the size of the game first, close up later.** One screen pixel to one picture pixel. With our camera (about
 15 m away, looking down, 1080p) a figure is roughly 110 pixels high; there you judge silhouette, value and colour, not
-surface. A closer camera shows more. Go closer only to find the cause of something you already saw. A fault you can only find by zooming in is not one for this list,
-unless the game itself goes that close (portrait, victory view, first-person hands).
+surface. Go closer only to find the cause of something you already saw. A fault you can only find by zooming in is not
+one for this list, unless the game itself goes that close (portrait, victory view, first-person hands).
 
 **4. Write down what the eye does, before you explain it.** Where does it land first? If that is not the player, the
 danger or the goal, you have a finding, whatever the piece looks like by itself.
@@ -33,8 +34,7 @@ danger or the goal, you have a finding, whatever the piece looks like by itself.
 **5. Go past the obvious.** The first things you notice are the loud ones. The weakest are often those you have
 stopped seeing. Three ways that found them for us:
 - **Count from the level data, not by eye.** A list of pieces per zone showed one prop standing there 155 times.
-- **Ask for the age of things.** Whatever nobody has touched since the first pass is a suspect. Small filler pieces
-  survive every review because each one alone is too small to mention.
+- **Ask for the age of things.** Small filler pieces from the first pass survive every review, each too small to mention.
 - **Go through the picture by area.** Ground, border, backdrop, props, figures, effects, interface: say one sentence
   about each, also about those that seem fine. The ground is easily forgotten, because it is everywhere.
 
@@ -120,9 +120,8 @@ def light(path, x, y, w, h):      # CIE L*, 0 to 100, of one part of a screensho
     return [round(float(v), 1) for v in (np.median(L), np.percentile(L, 95), L.std())]
 ```
 
-Numbers from one case, dark arena, high camera, brightest parts of the piece: bones 27 above the ground shouted. The
-new ones lie 8 to 12 above it and are still easy to see, while the skeleton enemy stands 27 above it. That was measured
-in our own renderer, not yet in the engine. In a bright game the values differ; what matters is the order.
+One case, dark arena, brightest parts, measured in our own renderer: bones 27 above the ground shouted. The new ones
+lie 8 to 12 above it and are still easy to see; the skeleton enemy stands 27 above it. What matters is the order.
 
 ## Saying "leave it"
 
@@ -190,10 +189,11 @@ words above it. [scripts/crops.py](../scripts/crops.py) makes it: `python crops.
 
 ## The next round
 
-Take the same views again and put old and new crops side by side (`crops.py compare`, same places file). Strike what is cured, and look whether the cure made
-something else the loudest thing. Then choose the yardstick anew, because the best pieces have changed. Stop when the
-weakest thing left is no longer noticed in a normal match; after that, watching somebody play tells you more.
+Take the same views again, old and new side by side (`crops.py compare`), strike what is cured, choose the yardstick
+anew. Stop when the weakest thing left is not noticed in a normal match. Our second round differed in three ways:
+- **The list melts while you write it.** Half of our draft was already in work. Ask first, and keep spare candidates.
+- **It moves from things to behaviour.** Once the scenery was good, the weakest points were in the fight: identical
+  monsters in a pack, bodies as bright as the living. Look at films of a full fight, not only at empty levels.
+- **One look into the code or data settles a guess.** "All of them have size 1.0" ended the question about the copies.
 
-Other games shift the weights, not the method. In a racer, judge at speed and look at the road ahead. On a phone, look
-at phone size. In first person, the hands and the weapon are the ground: always there, always large. We only tried it on
-an arena game seen from above, so treat this paragraph as advice, not as a result.
+Other games shift the weights, not the method: judge a racer at speed. (Advice; we only tried an arena seen from above.)
