@@ -21,13 +21,13 @@ Leave out `-g` to install into the current project only.
 |---|---|
 | [`game-director`](skills/game-director/SKILL.md) | Leading a whole game: deciding the look, order of work, many agents, review rounds, hand-over |
 | [`game-concept-art`](skills/game-concept-art/SKILL.md) | Pictures one can model from: turnarounds, close-ups, style sheets, icons |
+| [`game-blender-props`](skills/game-blender-props/SKILL.md) | Props, weapons, modular buildings and plants in Blender |
 | [`game-sound-design`](skills/game-sound-design/SKILL.md) | Effects, ambience and music from real recordings |
 | [`game-ui`](skills/game-ui/SKILL.md) | Screens, HUD, icons, frames, fonts, sizes |
 
 ## Still being written
 
 - `game-blender-characters`: Characters and creatures sculpted in Blender by script
-- `game-blender-props`: Props, weapons, modular buildings and plants in Blender
 - `game-rigging-animation`: Skeletons, weights, cloth, clips, retargeting, import
 - `game-vfx`: Effects: shapes, timing, layers, readability, cost
 - `game-voice-lines`: Announcer and character voices, from casting to the mix
