@@ -1,0 +1,19 @@
+# One moment of a race, as reel.py --script plays it. The names are the cues of example_recipes.py.
+# All times are ASSUMED until there is a game: 0.6 s in the air, pick-ups 0.14 s apart, 2 s of extra speed. They stand here in one place, so they are cheap to change.
+#
+# seconds  what            gain                 pan        length
+= Alone on the track: it speeds up, jumps, lands and takes three things
+0          world.square    0                    0          8
+0          race.engine     0:0,2.75:0,2.8:-3,3.35:-3,3.4:1,3.8:0   0   8   st=0:-2,2:-2,2.35:3,2.75:3,3:4,3.35:4,3.42:2,4.3:3,5.2:-2
+2.0        tool.swing:1    3                    0
+2.75       tool.swing:2
+3.35       tool.hit.wood:1
+3.6        item.pickup:1
+3.74       item.pickup:2   -0.35                0          0          st=1
+3.88       item.pickup:3   -0.7                 0          0          st=2
+= Somebody overtakes from the left
+4.5        race.engine     -20>-9               -1>0.6     3          st=1>-1    in=0.5  out=0.8
+= The three pick-ups alone
+9.0        item.pickup:1
+9.55       item.pickup:2
+10.1       item.pickup:3
