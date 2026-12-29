@@ -89,6 +89,7 @@ Poisoned, burning, frozen, enraged: the first idea is always to colour the figur
 
 - At most **15 %** of tint on a hero. The rest goes into a ring at the feet, the weapon, and the coloured outline (here a rim does have a job, for a few seconds).
 - Exceptions that need the body: turned into a spirit, invisible, frozen solid. Ours: 50 % on heroes, full on monsters.
+- A state that covers the whole body must keep the body's own light and dark. Our frozen monsters were painted pale: a frozen pack was the whitest thing in the picture, whiter than the ice it stood in, and swallowed the player's own figure. Now the body is seen as if through blue ice (its own brightness times blue, darker than the ice on the ground, light veins only here and there), and one still knows which monster it is. Test it with ten at once and the own figure in the middle, not with one.
 - No lamp inside the body; it burns the figure out from within. At the feet or in front.
 - An effect that lives longer than half a second is part of the figure. Judge it as clothing, not as an explosion.
 
