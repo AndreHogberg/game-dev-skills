@@ -37,3 +37,7 @@ Leave out `-g` to install into the current project only.
 
 Each folder has a `SKILL.md`, and where needed `references/` (depth), `scripts/` (tools, mostly Python) and
 `evals/cases.md` (orders to try the skill on).
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).
