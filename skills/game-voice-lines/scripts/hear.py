@@ -2,7 +2,7 @@
 
   python hear.py voice/final/*.wav --out heard.json
 
-Needs torch, transformers, soundfile, scipy, numpy; the model (150 MB for base.en) is fetched once from Hugging Face.
+Needs torch, transformers, soundfile, scipy, numpy; the model (290 MB for base.en) is fetched once from Hugging Face.
 It is an ear that never tires and has no taste: it hears words, not acting. On silence it likes to invent "Thank you."."""
 import argparse, glob, json, os, sys, warnings
 from math import gcd

@@ -1,6 +1,6 @@
 ---
 name: game-voice-lines
-description: Voices for a game and the sound mix while it runs. Use it to cast, write, generate, clean, check and trigger announcers, heroes, shopkeepers, bosses, radio voices and subtitles, with cost, licence and shop rules for AI speech, and for ducking, priorities, voice limits, distance and measuring the finished mix. Also when the owner says "give them voices", "I can't understand what he says", "too much echo", "she repeats herself", "they talk over each other", "that sound plays twice", "the fight drowns everything". Recording and designing effects, ambience and music files belongs to game-sound-design.
+description: Voices for a game and the sound mix while it runs. Use it to cast, write, generate, clean, check and trigger announcers, commentators, heroes, shopkeepers, bosses, radio voices and subtitles, with cost, licence and shop rules for AI speech, and for ducking, priorities, voice limits, distance and measuring the finished mix, in any engine. Also when the owner says "give them voices", "I can't understand what he says", "too much echo", "she repeats herself", "they talk over each other", "I never hear the warning", "that sound plays twice", "the fight drowns everything". Recording and designing effects, ambience and music files belongs to game-sound-design.
 ---
 
 # Voice lines, and the mix they live in
@@ -29,14 +29,14 @@ Work in this order. The steps 1 to 4 cost cents, step 5 costs dollars, and each 
 
 **1. Three questions, then roles and moments.** Ask the owner: will the game be sold, may the voices be generated, which languages? The answers decide
 about service, plan and declaration, and some speech cannot be made legal afterwards (see *rights*). Then list who speaks and for which moments of the game (a *cue*: `lap`, `crash`, `shop_greet`). For each cue:
-how often per hour, how important (0 to 100), and what must be true when it fires. Give facts to one voice only, usually the
+how often per hour, how important (0 to 100), what must be true when it fires, and whether somebody comes to harm who misses it (*urgent*). Give facts to one voice only, usually the
 announcer or the radio; everybody else is colour. Our size: announcer 48 cues and 84 lines, a playable character 10 cues and
 17 lines, a shopkeeper 6 and 11, a boss 5 and 7.
 
 **2. Cast with samples.** Write one test text of 25 to 40 words that goes through the moods the role needs, let 8 to 10 voices
 say it, and give the owner one reel with a time list: `scripts/cast_reel.py voices`. Ten voices cost under 20 cents. Then, for each
 character with the voice you would take, the same three moments (chosen, triumph, defeat): `cast_reel.py cast`. **Play them dry, and
-once over the loudest scene.** We sent the announcer's auditions with a big hall on them. Alone, in a quiet room, that sounded
+once over the loudest scene** (`--bed loud.wav` puts both into the reel). We sent the announcer's auditions with a big hall on them. Alone, in a quiet room, that sounded
 magnificent and nobody objected; the complaint came when 73 lines were done. Name your favourite and why, and ask closed questions: "Which two
 would you keep? Which one must go? Who is too similar?" **Cast the direction together with the voice:** the same five lines (a title, a start, a first success, the climax, a
 victory) in two or three ways, over a real fight and once without. Fifteen lines cost under 10 cents, and our second correction would have been found here. Ours did not answer the open question at all; we said "if I hear
@@ -44,11 +44,12 @@ nothing I take this one" and went on, which is fair as long as a change stays ch
 apart in pitch, or a clearly different pace.
 
 **3. Write all lines in one file**, with the format in the head of `scripts/voicelib.py`. Median 5 words, 12 to 13 at most, news first,
-twist second. Frequent cues get 3 to 4 takes, rare ones 1. Read `references/writing-lines.md` before writing: it holds the rules
+twist second. Frequent cues get 3 to 4 takes, rare ones 1; the most frequent cue gets no joke at all. "Last lap" and "one more lap" are two facts and therefore two cues. Read `references/writing-lines.md` before writing: it holds the rules
 against tiring and the trap of lines that state a fact. Then `scripts/check_script.py`.
 
-**4. Try the rules without the engine.** `scripts/director.py` plays a list of game moments through a rule table and prints what would be
-said, what is lost and how often each take is heard per hour. This is the cheapest moment to notice that a cue fires forty
+**4. Try the rules without the engine.** Read section 3 of `references/mix-in-engine.md` first: the values for the table and the rules between the lines are there. `scripts/director.py` plays
+game moments through such a table and prints what would be said, which important line is lost and how often each take is heard per hour. Without a list of real moments, describe one round
+(`hour.json`) and it draws an evening by lot. This is the cheapest moment to notice that a cue fires forty
 times an hour and has two takes, or that two people want to speak at the start of every round.
 
 **5. Produce.** Dry run and price to the owner, then one speaker, listen, test over noise, then the rest:
@@ -61,14 +62,14 @@ python scripts/make_lines.py lines.json --out voice --tts tts.json --ear-python 
 It buys one take per line, lets a local speech recogniser write down what it hears, repairs doubled phrases by cutting, buys
 again only what is still wrong, treats every voice with its own effects and one loudness, and writes a manifest. To try all of it
 before spending anything, start `scripts/fake_tts.py`. Works the same with a human actor: put the recordings in `voice/takes/`
-and leave `--tts` out. Settings, cost and prompts: `references/generating-and-licences.md`.
+and leave `--tts` out. No recogniser on the machine: `--no-ear` finishes the files and says in the manifest that nobody has checked them; pass that sentence on. Settings, cost and prompts: `references/generating-and-licences.md`.
 
 **6. Check by machine, then by ear.**
 
 | Check | Script | Finds | Misses |
 |---|---|---|---|
 | Files | `check_lines.py` | missing, silence, holes, level, clipping, wrong or doubled words | acting, wrong stress, mispronounced names |
-| Over noise | `over_the_noise.py` | effects that eat the words, voices that vanish in a fight | whether it is pleasant |
+| Over noise | `over_the_noise.py` | effects that eat the words, voices that vanish in a fight; `--must` shows every warning at every level | whether it is pleasant |
 | Repetition | `director.py` | takes heard too often, lines that never get a turn | whether a joke is good twice |
 | In the game | `check_mix.py`, `sound_log.py` | loudness, speech against the rest, doubled, missing and late sounds | taste |
 
@@ -78,10 +79,10 @@ weakest; which words get lost under what; one thing to change. The written-down 
 breathless and named two flat lines and four words buried under blows, which no number had shown. It does not replace the owner's ear; it saves them the obvious ones.
 
 Read every line the recogniser disagrees with; most are harmless ("Kneel!" becomes "Neil."). Then the owner's ear: the finished
-lines of one speaker over a fight, two minutes at most, with a time list. What to do with the answers:
+lines of one speaker over a fight, two minutes at most, with a time list (`cast_reel.py cast --takes 3 --bed`). What to do with the answers:
 `references/treating-and-checking.md`.
 
-**7. Bring it into the game** with the rules of `references/mix-in-engine.md`: two mouths, priorities, shuffled takes, ducking, subtitles
+**7. Bring it into the game** with the rest of `references/mix-in-engine.md`: two mouths, priorities, urgent calls, shuffled takes, ducking, subtitles
 that end with the voice, everything loaded beforehand.
 
 **8. Record the finished mix from inside the game**, measure it, let the recogniser listen to it, and read the log of started sounds. Our
@@ -139,7 +140,7 @@ direction in front of all his lines said "quietly, dry, amused, slow". The servi
   rushed or drawl. The owner's wish overrules the machine (`"choose"` in the script file).
 - **One loudness for everybody in the file, differences in the game.** Speech parts at −19 dBFS RMS. A shout and a whisper equally loud sounds odd
   only on paper; the engine decides who is louder, and it can only do that when it knows what it gets.
-- **Ducking instead of loud voices.** The announcer pushes music down by 7 dB and effects by 4 dB. Turning him up instead makes him
+- **Ducking instead of loud voices.** The announcer pushes music and effects down by 7 to 8 dB. Turning him up instead makes him
   a shout and costs headroom.
 - **The text shown is the text spoken.** Subtitles come from the manifest, not from the script, so a line that was cut or changed cannot differ.
 
@@ -153,7 +154,8 @@ keep a copy of the terms with the date. This is not legal advice.
 - **Speech made on a free plan may not be sold**, not even after subscribing later. Pay first, then generate.
 - **Through a reseller or router it is not clear** whose commercial licence you hold. Get it in writing or buy directly from the maker.
 - **Steam** asks in its content survey about content made with AI that players get to hear, speech included, and shows the answer on
-  the store page. **itch.io** has an AI disclosure on the project page and may delist those who leave it out. Declare it from the start.
+  the store page. **itch.io** has an AI disclosure on the project page. For assets and soundtracks it is required, and leaving it out can cost the listing; games are asked to
+  say it in their description. Declare it from the start in both.
 - **Only stock voices or voices with written consent.** Never a voice "like" a known person, and no cloned colleague without a signature.
 - Tell the owner before production, in one sentence, that the voices are generated and will be declared as such. It is their name on the page.
 
@@ -162,6 +164,7 @@ keep a copy of the terms with the date. This is not legal advice.
 | Symptom | Cause | Cure |
 |---|---|---|
 | "I can't understand him" | big room, voice lowered with a pitch shifter, no compressor | those three, in that order; test over noise; then a lift where words live for voices that are dull by nature |
+| A warning is never heard, though it was asked for | it waited politely until a "Reloading!" was over, and by then it was stale | mark it *urgent*: it may cut short what somebody else is saying |
 | "He sounds weak", "out of breath" | the direction asks for quiet | new direction and new takes; no effect repairs it |
 | A giant nobody understands | the pitch shifter | chain step `deeper` instead of `pitch` |
 | Laughter over the words, a thick accent | the direction for the whole character says "laughing, thick accent" | "light accent, clear words", and the laugh as a tag before or after the sentence |
@@ -195,12 +198,12 @@ keep a copy of the terms with the date. This is not legal advice.
 | Run | What it does |
 |---|---|
 | `scripts/check_script.py` | cost, length, facts, repetition in the text file |
-| `scripts/cast_reel.py` | reels for the owner |
+| `scripts/cast_reel.py` | reels for the owner, with `--bed` also over the loud scene |
 | `scripts/speak.py` | one line from a paid service, any service, with a spending limit |
-| `scripts/make_lines.py` | the whole production; `--dry-run`, `--remix` |
+| `scripts/make_lines.py` | the whole production; `--dry-run`, `--remix`, `--dry`, `--no-ear` |
 | `scripts/check_lines.py` | finished files |
 | `scripts/over_the_noise.py` | understood in a loud game? |
-| `scripts/director.py` | the speaking rules as a readable model |
+| `scripts/director.py` | the speaking rules as a readable model; draws an hour of play by lot |
 | `scripts/check_mix.py` | a recording of the running game |
 | `scripts/sound_log.py` | doubled, missing, late sounds in a log |
 | `scripts/hear.py` | what a recogniser hears in any file |
@@ -208,6 +211,6 @@ keep a copy of the terms with the date. This is not legal advice.
 | `scripts/deepvoice.py` | deeper, larger, rougher without losing words; also as chain steps |
 | `scripts/fake_tts.py` | a free stand-in for the paid service |
 
-They need Python 3.10 or newer: `pip install numpy scipy soundfile pedalboard pyloudnorm`, and for the recogniser `pip install torch transformers scipy soundfile`,
+They need Python 3.10 or newer: `pip install numpy scipy soundfile pedalboard pyloudnorm`, and for the recogniser `pip install torch transformers scipy soundfile` (plus 290 MB for the model),
 best in an environment of its own (`--ear-python`), which avoids most version quarrels. Ask before installing into an environment that others use. Every script was run once
 on made-up lines on Windows; other systems and other languages than English are untried.

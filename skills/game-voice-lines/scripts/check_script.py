@@ -7,8 +7,13 @@ line aloud once yourself, one after another, per cue."""
 import argparse, collections, fnmatch, re, sys
 from voicelib import get_lines, line_id, plain, prompt, read_script, words
 
-FACT = re.compile(r"\b(first|second|third|fourth|fifth|last|final|only|half|twice|again|zero|one|two|three|four|five|six|seven|eight|nine|ten|"
-                  r"winner|champion|everyone|everybody|nobody|left|won|lost|dead|alive|night|morning|today)\b", re.I)
+FACT = re.compile(r"\b(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|twelfth|\w+teenth|\w+tieth|"                      # places
+                  r"zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\w+teen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|"
+                  r"hundred|half|double|twice|both|all|every|each|none|everyone|everybody|nobody|no one|only|alone|single|"        # numbers, how many
+                  r"last|final|finally|next|new|another|more|again|still|already|yet|never|always|ever|once|soon|almost|nearly|"      # time and before
+                  r"lead|leads|leader|leading|ahead|behind|top|bottom|best|worst|fastest|slowest|most|least|record|streak|in a row|by a nose|by a hair|"       # order
+                  r"win|wins|winner|won|champion|lose|loses|loser|lost|beat|beaten|left|dead|alive|gone|is out|are out|"                              # results
+                  r"night|morning|evening|today|tonight|tomorrow)\b|\b(open|closed|ready|empty|full)(?=[.!])", re.I)                       # state of the world
 
 
 def main():
@@ -36,8 +41,8 @@ def main():
         if len(text) / t > a.chars_per_second: note("too fast to read as a subtitle", who, text)
         if re.search(r"[\d&%$€£#@*_/\\<>~^=+|{}]|http", text): note("digits or signs that a voice reads in its own way; write them as words", who, text)
         if l.text.count("[") != l.text.count("]"): note("bracket not closed", who, l.text)
-        f = FACT.search(text)
-        if f: note("states a fact; is it always true when this cue fires?", who, f"\"{f[0]}\" in: {text}")
+        f = list(dict.fromkeys(m[0].lower() for m in FACT.finditer(text)))
+        if f: note("may state a fact; is it always true when this cue fires?", who, f"\"{', '.join(f)}\" in: {text}")
     for sp, s in doc["speakers"].items():
         for cue, texts in s["lines"].items():
             for start, k in collections.Counter(" ".join(words(t).split()[:2]) for t in texts).items():

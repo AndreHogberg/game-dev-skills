@@ -3,6 +3,8 @@
   python make_lines.py lines.json --out voice --tts tts.json --ear-python EAR/python --speaker announcer --takes 3 --dry-run
   python make_lines.py lines.json --out voice                       no --tts: only uses the takes that are there
   python make_lines.py lines.json --out voice --remix               new effect chains on the takes already chosen; costs nothing
+  python make_lines.py lines.json --out voice --dry voice/dry       the same takes once more without effects, for over_the_noise.py --against
+  python make_lines.py lines.json --out voice --tts tts.json --no-ear    no recogniser on this machine: finished files, but NOT CHECKED
 
   voice/takes/<speaker>/<cue>_<nn>_t<k>.*    every take, never deleted. Put recordings of a human actor here under such names.
   voice/cuts/                                takes with one phrase cut out
@@ -10,13 +12,15 @@
 
 One take per line at first. A line that came out wrong (services like to say very short lines twice) is repaired by cutting
 out one phrase between two pauses; only if no cut gives the written text is it recorded again, up to --takes times.
+--no-ear takes the first take of each line and sees only by its length whether it was said several times; the manifest says "checked": false.
+A later run without --no-ear listens to everything that is there, and buys only what turns out wrong.
 Needs numpy, scipy, soundfile, pedalboard (if there are chains), and torch + transformers here or in --ear-python."""
 import argparse, json, re, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import numpy as np, soundfile as sf
 from speak import LimitReached, Service
-from voicelib import SR, csv, ear, ear_options, file_name, get_lines, hear, line_id, load, match, phrases, plain, prompt, read_script, repeated, treat
+from voicelib import SR, agree, csv, ear, ear_options, file_name, get_lines, hear, line_id, load, match, phrases, plain, prompt, read_script, repeated, treat
 
 
 class Work:
@@ -58,16 +62,20 @@ class Work:
         return len(lines) - len(errors)
 
     # ---------------------------------------------------------------- listening, cutting
-    def listen(self, files): self.heard.update(hear(files, self.out / "heard.json", **ear(self.a)))
+    def listen(self, files):
+        if self.a.no_ear: self.heard.update({str(p): dict(text=None, seconds=round(sf.info(str(p)).duration, 2)) for p in files})
+        else: self.heard.update(hear(files, self.out / "heard.json", **ear(self.a)))
+
     def score(self, l, p):
-        r = match(l.text, self.heard[str(p)]["text"])
+        """1 = the right words. Without a recogniser only what the length betrays."""
+        text = self.heard[str(p)]["text"]; r = 1. if text is None else agree(self.doc, l.text, text)
         if r > .5 and p not in self.twice: self.twice[p] = repeated(l.text, load(p))
         return .5 if r > .5 and self.twice[p] else r
 
     def cuts(self, l, p):
         """The take with one phrase left out, once for each phrase, and every run of neighbours about as long as the text (for "Go! Go! Go! Go! Go!")."""
         x = load(p); s = phrases(x); made = []
-        if not 2 <= len(s) <= 7: return made
+        if self.a.no_ear or not 2 <= len(s) <= 7: return made                        # nobody there to say which piece is the right one
         (self.out / "cuts").mkdir(parents=True, exist_ok=True)
         for i in range(len(s)):
             y = []
@@ -105,7 +113,8 @@ class Work:
         final = self.out / "final"; final.mkdir(parents=True, exist_ok=True); sf.write(final / f"{file_name(l)}.wav", y, SR, subtype="PCM_16")
         old = manifest.get(file_name(l), {}); known = str(p) in self.heard
         manifest[file_name(l)] = dict(speaker=l.speaker, cue=l.cue, index=l.index, text=plain(l.text), speech_seconds=round(sec, 2),
-                                      take=p.relative_to(self.out).as_posix(), match=round(self.score(l, p), 2) if known else old.get("match"),
+                                      take=p.relative_to(self.out).as_posix(), checked=self.heard[str(p)]["text"] is not None if known else old.get("checked", True),
+                                      match=round(self.score(l, p), 2) if known and self.heard[str(p)]["text"] is not None else old.get("match"),
                                       heard=self.heard[str(p)]["text"] if known else old.get("heard"))
 
     def read_manifest(self):
@@ -121,7 +130,14 @@ def main():
     p.add_argument("script"); p.add_argument("--out", required=True); p.add_argument("--tts", help="service description, see speak.py")
     p.add_argument("--speaker", help="a,b"); p.add_argument("--cue", help="a,b"); p.add_argument("--takes", type=int, default=3)
     p.add_argument("--good", type=float, default=.93, help="match with the text from which a take counts as right")
-    p.add_argument("--dry-run", action="store_true"); p.add_argument("--remix", action="store_true"); ear_options(p); a = p.parse_args(); w = Work(a)
+    p.add_argument("--dry-run", action="store_true"); p.add_argument("--remix", action="store_true")
+    p.add_argument("--dry", metavar="FOLDER", help="writes the chosen takes without effects into this folder"); p.add_argument("--no-ear", action="store_true", help="without a recogniser; nothing is checked"); ear_options(p); a = p.parse_args(); w = Work(a)
+    if a.dry:
+        m = w.read_manifest(); n = 0; folder = Path(a.dry); folder.mkdir(parents=True, exist_ok=True)
+        for l in w.lines:
+            v = m.get(file_name(l))
+            if v and (w.out / v["take"]).exists(): sf.write(folder / f"{file_name(l)}.wav", treat(load(w.out / v["take"]), (), w.doc.get("level_db", -19))[0], SR, subtype="PCM_16"); n += 1
+        print(f"{n} lines without effects in {folder}"); return
     if a.remix:
         m = w.read_manifest(); n = 0
         for l in w.lines:
@@ -156,8 +172,9 @@ def main():
     for l in w.lines:
         if not pool[l]: print("  MISSING", line_id(l), plain(l.text), "(the file with the old wording is still there)" if file_name(l) in m else ""); continue
         best = w.choose(l, pool[l]); w.finish(l, best, m); done += 1; r = w.score(l, best)
-        if r < a.good: print(f"  LISTEN {file_name(l)} {r:.2f} | {plain(l.text)} | heard: {w.heard[str(best)]['text']}")
+        if r < a.good: print(f"  LISTEN {file_name(l)} {r:.2f} | {plain(l.text)} | heard: {w.heard[str(best)]['text'] or 'nobody has listened; far too long for its words'}")
     if done: w.write_manifest(m)
+    if a.no_ear and done: print(f"NOT CHECKED: no recogniser has heard these {done} lines. Wrong, missing and doubled words are still in them. Say so to whoever gets them, and listen to every one.")
     print(f"{done} of {len(w.lines)} lines finished" + (f", ${tts.spent():.2f} of ${tts.cap} spent" if tts else "")); sys.exit(done < len(w.lines))
 
 

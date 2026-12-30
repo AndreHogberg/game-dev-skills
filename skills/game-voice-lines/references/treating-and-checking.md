@@ -91,11 +91,14 @@ The room belongs neither in the file nor in the game: if the engine adds its own
 5. Is acting the point, `scripts/strength.py` over the takes: breath at most about 25 %, chest at least about 50 %, as a gate or for choosing between two takes with the right words. Treat all takes the same before comparing.
 6. Everything that stays under .93 is listed as LISTEN. In our 430 lines these were 14, and all were harmless on reading: homophones ("Kneel" / "Neil"), "Hah" / "Ha", "Re-forged".
 
+**Without a recogniser** (`--no-ear`) steps 1 to 4 become: buy one take, take it. Only a line far too long for its words is noticed. In our production one line in six was wrong at the first attempt, so such files are for trying out the game;
+the manifest carries `"checked": false` until a later run has listened.
+
 The recogniser is a small English model (Whisper base.en). It does not know invented names, and it is *helpful*: it writes what was probably meant. So a slurred but guessable word passes. It
 hears no wrong stress, no wrong mood, and on silence it invents "Thank you." or "you". And it tidies up: "The ring is closing", spoken three times in a row, was written down once. Only the length gave it away (5.9 s for
 four words). `check_lines.py` therefore also looks at the pace; believe it.
 
-**The ear has the last word.** If the owner prefers another take: `"choose": {"announcer.lap.2": "lap_02_t3"}` in the script file, then `--remix`.
+**The ear has the last word.** If the owner prefers another take: `"choose": {"announcer.last_lap.2": "last_lap_02_t3"}` in the script file, then `--remix`.
 
 ## Human recordings
 
@@ -110,11 +113,14 @@ distance to the microphone, in a room with curtains rather than in a big one: a 
 - **0 dB** (just as loud): the announcer about 9 of 10.
 - **−6 dB** (somebody shouting while everything explodes): 6 to 7 of 10 for the announcer; colour lines may fail.
 
+**What nobody may miss is judged line by line, not in percent:** `--must "danger,order_*"` shows every warning at every level. One that is lost at 0 dB gets other words or a longer beginning ("Grenade! Get down!" instead of "Down!").
+What the effects cost shows in a second folder: `make_lines.py --dry voice/dry`, then `--against voice/dry`. Reckon with 2 s per line and level.
+
 Compare speakers and versions with each other; do not take the percentages as what a player understands. A player knows the game's words, but also has their hands full.
 
 ## The owner's ear
 
-- **What to send:** one MP3 per question, at most two minutes, with a time list (`cast_reel.py` writes one). Always once dry and once over the loudest scene.
+- **What to send:** one MP3 per question, at most two minutes, with a time list. Always once dry and once over the loudest scene; `cast_reel.py` with `--bed` makes exactly that.
 - **What to ask:** "At 0:14 and 0:31 it is the same line in two versions, which one?" People who are not sound engineers answer that quickly and surely. "How do you like the voices?" brings "good".
 - **How to read the answer:** they name the symptom in their own words ("echo", "effects", "far away", "too much"). Take it seriously for *all* voices, not only for the one they named. After "too much reverb on the
   announcer" we lowered it for the whole cast, the effects and the engine. The complaint has not come back; but the owner has not played a long evening with it either.

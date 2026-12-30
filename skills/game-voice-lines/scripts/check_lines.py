@@ -8,7 +8,7 @@ Needs numpy, scipy, soundfile; for the text torch + transformers here or in --ea
 import argparse, sys
 from pathlib import Path
 import numpy as np, soundfile as sf
-from voicelib import active, csv, db, ear, ear_options, envelope, file_name, get_lines, hear, load, match, plain, read_script, repeated, said_twice
+from voicelib import active, agree, csv, db, doubled, ear, ear_options, envelope, file_name, get_lines, hear, load, plain, read_script, repeated
 
 
 def measure(path):
@@ -49,14 +49,16 @@ def main():
         if usual and len(text) > 12 and not usual / 2 < m.get("spoken", 0) / len(text) < usual * 2: bad.append(f"pace {m.get('spoken', 0) / len(text) / usual:.1f} times the usual")
         if repeated(text, load(f)): bad.append("much too long for its words: said twice?")
         if heard:
-            r = match(text, h)
-            if said_twice(text, h): bad.append("a phrase is said twice")
+            r = agree(doc, text, h)
+            if doubled(doc, text, h): bad.append("a phrase is said twice")
             if r < a.good: bad.append(f"text {r:.2f}")
         if bad: rows.append((r, f.stem, bad, text, h))
-    for r, name, bad, text, h in sorted(rows): print(f"{name:36s} {', '.join(bad)} | {text}" + (f" | heard: {h}" if h and match(text, h) < 1 else ""))
+    for r, name, bad, text, h in sorted(rows): print(f"{name:36s} {', '.join(bad)} | {text}" + (f" | heard: {h}" if h and agree(doc, text, h) < 1 else ""))
     extra = sorted({f.stem for f in folder.glob("VO_*.wav")} - {file_name(l) for l in get_lines(doc)})
     if extra: print(f"{len(extra)} files without a line in the script: {', '.join(extra[:8])}")
-    sec = sum(m["seconds"] for _, m in there.values()); print(f"{len(there)} of {len(L)} lines there, {sec / 60:.1f} minutes, level {mid:.1f} dBFS, {len(rows)} to look at"); sys.exit(bool(rows))
+    sec = sum(m["seconds"] for _, m in there.values()); print(f"{len(there)} of {len(L)} lines there, {sec / 60:.1f} minutes, level {mid:.1f} dBFS, {len(rows)} to look at")
+    if a.no_ear: print("the words were NOT checked (--no-ear)")
+    sys.exit(bool(rows))
 
 
 if __name__ == "__main__":

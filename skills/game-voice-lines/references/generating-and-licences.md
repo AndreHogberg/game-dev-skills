@@ -43,7 +43,8 @@ Stock voices can be withdrawn by the maker. Keep every take, and write down the 
 - **Ask for what the voice can do.** Directions work best within the range of the voice, says the maker, and so it was: cast nearer first, direct second,
   effects third.
 - **Pauses by punctuation:** full stop, ellipsis. Break tags of older models (SSML) are not understood by v3 and v4 according to the maker. Capitals mean stress.
-- **Names and invented words:** try once; if wrong, write them as they sound ("Caelwyn" as "Kale-win") and keep the right spelling for the subtitle.
+- **Names and invented words:** try once; if wrong, say in the script file how they sound: `"names": {"Caelwyn": "Kale-win"}`. The lines and the subtitle keep the right spelling, only the voice gets the other one.
+  If the voice is right and only the recogniser stumbles, tell it what it hears: `"Zib": {"heard": ["sub", "Zeb"]}`. Otherwise you buy good lines again. A name that no recogniser ever gets is hard for players too: say it less often or change it.
 
 ## 3 Settings
 
@@ -67,6 +68,9 @@ than half of it.
 | second and third takes | 11,600 | 28 % |
 | auditions | 2,100 | 5 % |
 | **bill** | **41,600 = $3.33** | |
+
+A line costs about one cent all in all. A cue that is heard too often therefore gets more takes without a second thought; what is scarce is good text. Before a sale you need a paid plan of the maker in any case:
+the smallest one with a commercial licence was $6 a month in December 2026 ([prices](https://elevenlabs.io/pricing)), a first month sometimes less.
 
 So: `cost = (characters of text + lines x characters of direction) x price x 1.5`. `check_script.py` works it out. That was 18 cents for a finished minute of speech; what
 can hurt is a loop that buys everything again. Hence the limit in `speak.py`: each request is booked before it is sent, a file that exists is not bought twice, and the limit
@@ -105,7 +109,7 @@ such voices can disappear or carry conditions of their own.
 | Shop | What it asks (as read in December 2026) |
 |---|---|
 | Steam | [Content survey](https://partner.steamgames.com/doc/gettingstarted/contentsurvey), third part. *Pre-generated*: anything made with the help of AI that ships with the game and is consumed by players; artwork, sound, narrative and localisation are named. *Live-generated*: speech made while the game runs; they want to know your guardrails. It is shown on the store page. Some answers cannot be changed after approval without support, so be right the first time. |
-| itch.io | An AI disclosure on the project's edit page ([quality guidelines](https://itch.io/docs/creators/quality-guidelines)); said to be strictly enforced for assets and soundtracks; leaving it out can cost the listing. Ordinary game AI (how enemies behave) is not meant. |
+| itch.io | An AI disclosure on the project's edit page ([quality guidelines](https://itch.io/docs/creators/quality-guidelines)). The page says it is strictly enforced for assets, soundtracks, printed games, comics and books, where leaving it out can cost the listing. It does not threaten that for video games; those that use generated content are asked to say so in the description. Ordinary game AI (how enemies behave) is not meant. |
 | Google Play | The [policy on AI-generated content](https://support.google.com/googleplay/android-developer/answer/14094294) aims at apps that generate with AI for the user. A game that merely contains finished lines is not its subject. |
 | Epic, Apple, consoles | Not confirmed by us. Read their pages. |
 | European Union | [Article 50 of the AI Act](https://artificialintelligenceact.eu/article/50) applies since August 2026. Marking the output by machine is the duty of the maker of the service; who publishes must disclose imitations of real people. Invented characters with stock voices are, as we read it, not that case. |

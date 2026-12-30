@@ -7,21 +7,23 @@ and a tts.json with  {"url": "http://127.0.0.1:8777/{voice}", "body": {"text": "
                       "usd_per_1000_chars": 0.08, "cap_usd": 5}
 
 --stumble says short texts twice at the first request, as real services do now and then, so that the repair has something
-to do. The voice sounds like a machine on purpose: nobody will mistake it for the finished game. Tried on Windows
+to do. The voices are the ones installed in the system; the server names them when it starts. A voice called like one of them ("Zira") gets it, a number at
+the end of the name counts through them ("granny2"), any other name gets one of them, always the same. The voice sounds like a machine on purpose: nobody will mistake it for the finished game. Tried on Windows
 (System.Speech); on Linux it calls espeak-ng and on macOS say, both untried. Needs only the standard library."""
-import argparse, json, os, re, shutil, subprocess, sys, tempfile, threading
+import argparse, json, os, re, shutil, subprocess, sys, tempfile, threading, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 WINDOWS = ("Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
-           "$v = @($s.GetInstalledVoices() | Where-Object Enabled); $s.SelectVoice($v[[int]$env:FAKE_VOICE % $v.Count].VoiceInfo.Name); "
+           "$v = @($s.GetInstalledVoices() | Where-Object Enabled | ForEach-Object { $_.VoiceInfo.Name }); if ($env:FAKE_LIST) { $v; exit }; "
+           "$w = @($v | Where-Object { $_ -like ('*' + $env:FAKE_NAME + '*') }); if (-not $w.Count) { $w = @($v[[int]$env:FAKE_VOICE % $v.Count]) }; $s.SelectVoice($w[0]); "
            "$s.Rate = [int]$env:FAKE_RATE; $s.SetOutputToWaveFile($env:FAKE_OUT); $s.Speak($env:FAKE_TEXT); $s.Dispose()")
 at_once, asked, lock = threading.Semaphore(4), {}, threading.Lock()
 
 
 def say(text, voice):
-    h = sum(voice.encode()); folder = Path(tempfile.mkdtemp()); out = folder / "a.wav"
-    env = dict(os.environ, FAKE_TEXT=text, FAKE_OUT=str(out), FAKE_VOICE=str(h), FAKE_RATE=str(h % 5 - 1))
+    n = re.search(r"(\d+)$", voice); h = int(n[1]) - 1 if n and int(n[1]) else sum(voice.encode()); folder = Path(tempfile.mkdtemp()); out = folder / "a.wav"
+    env = dict(os.environ, FAKE_TEXT=text, FAKE_OUT=str(out), FAKE_VOICE=str(h), FAKE_NAME=re.sub(r"[^\w -]", "", voice) if len(voice) > 3 else "-none-", FAKE_RATE=str(h % 5 - 1))
     try:
         if os.name == "nt": cmd = ["powershell", "-NoProfile", "-NonInteractive", "-Command", WINDOWS]
         elif shutil.which("espeak-ng"): cmd = ["espeak-ng", "-s", str(150 + h % 40), "-p", str(30 + h % 40), "-w", str(out), "--", text]
@@ -43,7 +45,7 @@ class Handler(BaseHTTPRequestHandler):
             if not text: return self.answer(400, b'{"error":"no text"}', "application/json")
             with lock: n = asked[text] = asked.get(text, 0) + 1
             if self.server.stumble and n == 1 and len(text.split()) <= 3: text = f"{text} ... {text}"
-            self.answer(200, say(text, d.get("voice") or self.path), "audio/wav")
+            self.answer(200, say(text, d.get("voice") or urllib.parse.unquote(self.path.split("?")[0].rstrip("/").split("/")[-1])), "audio/wav")
         except Exception as e: self.answer(500, json.dumps({"error": str(e)}).encode(), "application/json")
 
     def answer(self, code, data, kind):
@@ -55,6 +57,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--port", type=int, default=8777); p.add_argument("--stumble", action="store_true"); a = p.parse_args()
     s = ThreadingHTTPServer(("127.0.0.1", a.port), Handler); s.stumble = a.stumble
+    if os.name == "nt": print("installed voices, in order: " + ", ".join(subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", WINDOWS], env=dict(os.environ, FAKE_LIST="1"), capture_output=True, text=True).stdout.split("\n")).strip(", "), flush=True)
     print(f"speaking on http://127.0.0.1:{a.port}, stop with Ctrl+C", flush=True)
     try: s.serve_forever()
     except KeyboardInterrupt: sys.exit(0)

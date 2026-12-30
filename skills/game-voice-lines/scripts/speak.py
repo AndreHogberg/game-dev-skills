@@ -12,7 +12,7 @@ in; the key comes from the environment variable named in "key_env" and is never 
 
 Every request is written into tts_spend.jsonl beside tts.json BEFORE it is sent, so neither a crash nor a second process
 can overspend. A file that exists is not bought again. Needs only the standard library."""
-import argparse, json, os, re, sys, threading, time, urllib.error, urllib.request
+import argparse, http.client, json, os, re, sys, threading, time, urllib.error, urllib.parse, urllib.request
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -74,7 +74,9 @@ class Service:
         env = self.c.get("key_env"); key = os.environ.get(env, "").strip() if env else ""
         if env and not key: raise RuntimeError(f"the environment variable {env} is empty")
         have = dict(text=text, voice=voice, seed=seed, settings=settings or None, key=key); usd = self.price(text)
-        req = urllib.request.Request(self._fill(self.c["url"], have), data=json.dumps(self._fill(self.c["body"], have)).encode("utf8"),
+        url = self._fill(self.c["url"], {k: urllib.parse.quote(str(v), safe="") for k, v in have.items()})      # "Old Man 2" is a name too
+        if re.search(r"[\s\x00-\x1f]", url): raise RuntimeError(f"{self.path}: the url must not contain a space")       # before anything is booked
+        req = urllib.request.Request(url, data=json.dumps(self._fill(self.c["body"], have)).encode("utf8"),
                                      headers={"Content-Type": "application/json", **self._fill(self.c.get("headers", {}), have)}, method="POST")
         self._book(out, voice, text, usd)
         for n in range(4):
@@ -86,7 +88,7 @@ class Service:
                 if e.code in (429, 500, 502, 503, 504) and n < 3: time.sleep(4 * (n + 1)); continue
                 if 400 <= e.code < 500: self._book(out, voice, text, -usd)           # refused before anything was made: not paid
                 raise Refused(f"HTTP {e.code}: {note}") from None
-            except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            except (OSError, http.client.HTTPException) as e:
                 if n < 3: time.sleep(4 * (n + 1)); continue
                 raise Refused(f"no answer: {e}") from None                           # stays booked, it may have been made
             if len(data) < 1000 or "json" in kind: raise Refused(f"no sound in the answer ({kind}, {len(data)} bytes): {data[:200]!r}")

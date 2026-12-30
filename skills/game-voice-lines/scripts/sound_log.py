@@ -7,11 +7,13 @@ log.csv, one row per event and per sound start, in seconds and metres; x and y e
   12.40,event.lap_end,,
   12.45,sound.bell,,
   12.52,say.announcer.lap,,
+x and y are the two directions on the ground; where the height is called y, as in Unity, write x and z.
 Write the triggers (what happened) into the same log as the sounds (what was played): only then can a missing one be found.
 
 rules.json, everything optional; names may contain *:
 { "ignore": ["sound.ambience.*"],                                         not looked at for doubles
-  "once": {"sound.bell": 3},                                              never twice within so many seconds, anywhere
+  "once": {"sound.bell": 3, "sound.door": [0.5, 4]},                      never twice within so many seconds, anywhere or within so many metres;
+                                                                          for a quick weapon a number below its own rhythm: "sound.rifle": 0.05
   "after": [["event.lap_end", "sound.bell", 1.0]],                        must follow within so many seconds
   "not_both": [["sound.crash", "sound.crash_final", 0.3, 2.0]] }          not both within seconds and metres
 
@@ -53,14 +55,15 @@ def main():
     for id_, es in by.items():
         if any(fnmatch(id_, g) for g in rules.get("ignore", [])): continue
         once = next((s for g, s in rules.get("once", {}).items() if fnmatch(id_, g)), None); rows = []
+        once, reach = once if isinstance(once, list) else (once, 1e9)
         for i, e in enumerate(es[1:], 1):
             for f in reversed(es[max(0, i - 40):i]):
                 if e["t"] - f["t"] > (once if once is not None else a.same_seconds): break
-                if once is not None or near(e, f, a.same_metres): rows.append(f"{where(f)}, again {e['t'] - f['t']:.3f} s later"); break
+                if near(e, f, a.same_metres if once is None else reach) or once is not None and reach == 1e9: rows.append(f"{where(f)}, again {e['t'] - f['t']:.3f} s later"); break
         report(f"twice{'' if once is None else ' within ' + format(once, 'g') + ' s'}: {id_}", rows, len(es))
     pick = lambda g: [e for k, es in by.items() if fnmatch(k, g) for e in es]
     for g, h, s, m in rules.get("not_both", []):
-        xs, ys = pick(g), pick(h); hit = list(pairs(xs, ys, s, m)) + list(pairs(ys, xs, s, m))
+        xs, ys = pick(g), pick(h); hit = list(pairs(xs, ys, s, m)) + ([] if g == h else list(pairs(ys, xs, s, m)))
         report(f"both {g} and {h} within {s:g} s and {m:g} m", [f"{where(e)}, {f['id']} {f['t'] - e['t']:.3f} s later" for e, f in hit], len(xs) + len(ys))
     for g, h, s in rules.get("after", []):
         xs, ys = pick(g), sorted(pick(h), key=lambda e: e["t"]); lost, late = [], []

@@ -3,7 +3,7 @@
 For any engine; what is special in Unreal stands in `unreal.md`. Numbers are from an arena game seen from above, 10 to 35 fighters on screen, distances of 3 to 25 m.
 
 Contents: 1 Order of loudness · 2 Buses and ducking · 3 Who may speak · 4 Lines and the picture · 5 Subtitles · 6 Too many sounds · 7 Doubled and missing sounds · 8 Distance and direction · 9 Room ·
-10 Slow motion, death, pause · 11 Music · 12 Loading · 13 Measuring · 14 What we do not know
+10 Slow motion, death, pause · 11 Music · 12 Loading · 13 Measuring · 14 In Unity · 15 What we do not know
 
 ## 1 Order of loudness
 
@@ -19,7 +19,7 @@ it lets the player's own hits stay clear among thirty others.
 
 | While ... | music | ambience | mine | others, crowd | cries | down / back |
 |---|---|---|---|---|---|---|
-| the announcer speaks | −7 | −6 | −4 | −4 | −4 | 80 / 400 ms |
+| the announcer speaks | −8 | −7 | −8 | −8 | −8 | 80 / 400 ms |
 | a boss speaks | −4 | −3 | −4 | −5 | −4 | 80 / 500 ms |
 | a character or shopkeeper speaks | −3 | 0 | −2 | −3 | −2 | 80 / 400 ms |
 | gong, horn, stinger | −6 | −6 | 0 | −1 | 0 | 30 / 900 ms |
@@ -29,6 +29,7 @@ it lets the player's own hits stay clear among thirty others.
 
 All in dB, on top of the level of the bus.
 
+- The announcer's row began with −4 for blows and crowd. In the most crowded round he then lay 2.3 dB above everything else; with −8 and firmer takes it was 4.1 dB, and the whole was not softer. Measure it with his lines in the loudest scene.
 - When several duck at once, ours add up, with a floor of −12 dB per bus. Without a floor the music vanishes in a busy fight; taking only the deepest would be the other way, which we did not try.
 - Come back slowly. Under about 200 ms one hears the music pump, and the gap between two sentences should not let it up. Only the own blow is that quick, because it must be over before the next one.
 - Interface sounds step back by 4 dB for the announcer and for nobody else: the player has just pressed something and waits for the answer.
@@ -38,7 +39,7 @@ All in dB, on top of the level of the bus.
 
 ## 3 Who may speak
 
-`scripts/director.py` is this section as a class of 60 lines, without distance (7), entrances (8) and the picture (section 4). Each line in a table:
+Read this before the rule table is written (step 4 of the way). `scripts/director.py` is this section as a readable class, without the scenes of rule 5, the entrances (8) and the picture (section 4). Each line in a table:
 
 | Field | Meaning | Examples |
 |---|---|---|
@@ -47,21 +48,31 @@ All in dB, on top of the level of the bus.
 | cooldown | s | 10 to 30; "with the fewest kills" once per match |
 | delay | s after the event | 0 for warnings, .1 for greetings, 1.4 to 2.2 for openers and verdicts: the bang, the gong, the picture first |
 | wait | s for which it stays true once it is due | "ten seconds left" 1.5; verdict of a match 10; bark .2 |
+| urgent | may cut short what others are saying | orders, dangers, clocks ("ten seconds") |
+| others | chance factor for characters who are not the player's own | .5 for an ability; without it they keep quiet |
 | waits for the picture | | openers only |
 
 And the rules between the lines:
 
 1. **Two mouths:** the announcer has one, everybody else shares the other, and they never speak at the same time. Nobody can follow two voices in a fight.
-2. A line cuts another short only if it is 25 points more important, and only within the same mouth. The announcer lets a character finish; characters wait for him.
-3. Lines under 50 are chatter: they need a breath of 1.5 to 2.5 s after the last voice. In a fight at most one character line in 4 s, a shopkeeper once in 6 s.
+2. A line cuts another short only if it is 25 points more important, and normally only within the same mouth. The announcer lets a character finish; characters wait for him. **The exception is the urgent line:** it ends the other mouth as well
+   (fade 0.1 s, subtitle too), if that is only chatter or 25 points less important. Without the exception politeness kills warnings. In a made-up two minutes of a squad with a radio, "Grenade! Get down!" waited behind "Reloading!" and went stale: 1.5 of 3 dangers and
+   10.5 of 12 orders were heard; with it 3 of 3 and 12 of 12.
+   Which lines need it follows from one comparison: **the wait of the line against the longest line it may have to wait for.** Ours wait 5 to 8 s for the great moments and hardly anybody talks that long: none was lost in 34 recorded matches, though they come up to 3 s late behind a cry. "Ten seconds left" waits
+   1.5 s, because after that it is false: in our market somebody else had more than that still to say 15 % of the time, in a fight 5 %.
+3. Lines under 50 are chatter: they need a breath of 1.5 to 2.5 s after the last voice, no matter whose it was; a character who starts 0.05 s after the announcer sounds like a cut. In a fight at most one character line in 4 s, a shopkeeper once in 6 s.
 4. News of the same kind replaces the older in the queue. The queue holds six; the least important goes.
 5. A line whose time is over is thrown away, silently. Late news is worse than none. Time alone is not enough: number the scenes (market, fight, result), write the number on the line when it is asked for, and drop it as soon as
    the scene is another. Mark the few lines that are news (somebody is out, you lost a life, the result); they may come one scene later. In our old logs a line about the coming finale was spoken ten times while the finale was already running.
    And a line that is running when the scene ends: the announcer may finish, a shopkeeper fades within half a second, and near the end of a scene nobody starts what no longer fits (length of the line against the time left).
 6. Takes come from a shuffled bag (see `writing-lines.md`).
-7. Other people's characters say only three kinds of things (using an ability, beating somebody, taunting), half as often as the own one, 4 dB lower and only within hearing distance, 17 m with us.
+7. Other people's characters say only three kinds of things (using an ability, beating somebody, taunting), half as often as the own one, 4 dB lower and only within hearing distance, 17 m with us. In `rules.json`: `"others": 0.5` for these three,
+   nothing for the rest, `"hearing": 17`. With eight players this decides more than all other rules together: there are seven times as many others.
 8. **Entrances are a small play with an order:** stinger → 0.6 s → the announcer names him → the boss says his own line. While both wait in the queue, nothing else gets in between.
 9. Wordless cries (effort, pain) are effects, not speech, and do not go through the queue; one grunt for every three blows is enough.
+
+**A switch for the player:** announcer *all / important only / off*, characters the same, apart from the volume slider. "Important only" is a line in this section: nothing below 50. Off needs the subtitle and a sound for every fact that only
+he tells. We have the volume and voices on or off, not the middle position; every sports game has it, because after ten evenings somebody wants it.
 
 What a shopkeeper taught us: his greeting belongs to his gesture. It starts 0.1 s after the wave or not at all; if somebody else was speaking, he greets when the shop opens. Once per visit, not again within 30 s.
 
@@ -169,9 +180,20 @@ Build a switch into the game that records what leaves the mixer into a file, wri
 
 Measure on a quiet machine. A computer that is compiling at the same time makes holes in the recording which are not in the game.
 
-## 14 What we do not know
+## 14 In Unity
+
+From its manual, not tried by us; the rest of this file holds there as well.
+
+- One component decides who speaks, and only it touches the audio sources with speech: one for the announcer without a place, one for the other mouth. The table is an asset (ScriptableObject).
+- The buses are groups of the Audio Mixer. Duck through exposed parameters with `SetFloat`, but not in `Awake` or `OnEnable`. Once a parameter is set from code, snapshots no longer move it: choose one way.
+- 32 real voices by default (project settings, audio); who is dropped is decided by priority, 0 the most important, 256 the least, and by volume. Speech gets 0.
+- *Preload Audio Data* on for speech and short effects.
+- The ground is x and **z** there: write these two into the log for `sound_log.py`.
+- Sounds start in many places: `Play`, `PlayOneShot`, `PlayClipAtPoint`, `PlayScheduled`, *Play On Awake*, animation events. All of them have to go through the class that writes the log, or the double stays invisible.
+
+## 15 What we do not know
 
 - Nobody has judged the finished mix by ear over a long session. The numbers say that nothing is broken, not that it is beautiful.
 - Headphones, television loudspeakers and surround systems were not compared.
-- Voice chat of players and speech at the same time were never tried.
+- Voice chat of players and speech at the same time were never tried, nor two players at one screen.
 - The limits (two in 0.15 s, 48 voices, 17 m) worked for us and come from trying, not from a theory.

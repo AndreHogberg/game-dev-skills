@@ -5,8 +5,10 @@ Needs numpy, scipy, soundfile. An effect chain (see treat) needs pedalboard as w
 The script file is JSON and is the one place where lines are written:
 
 { "level_db": -19,                                   loudness of the spoken parts of every line, dBFS RMS (optional)
-  "plays_per_hour": {"lap": 40, "*.pick": 6},        optional, how often a cue is said; check_script.py uses it
-  "choose": {"announcer.lap.2": "lap_02_t3"},        optional, a take the owner prefers to the one the machine picks
+  "plays_per_hour": {"overtake": 40, "*.pick": 6},   optional, how often a cue is said; check_script.py uses it
+  "choose": {"announcer.last_lap.2": "last_lap_02_t3"},   optional, a take the owner prefers to the one the machine picks
+  "names": {"Caelwyn": "Kale-win",                   optional. Write the name right in the lines: that is the subtitle. The voice gets it
+            "Zib": {"say": "Zibb", "heard": ["sub", "Zeb"]}},   as it sounds; "heard" is what the recogniser makes of it, so it is no fault
   "speakers": {
     "announcer": {
       "voice": "VOICE_ID",                           name or id at the speech service
@@ -14,7 +16,7 @@ The script file is JSON and is the one place where lines are written:
       "settings": {"stability": 0.4, "style": 0.5},  passed on to the service as they are
       "stereo": true,                                only for somebody who stands nowhere in the world
       "chain": [["highpass", 70], ["compressor", -24, 3, 8, 160]],
-      "lines": { "lap": ["[teasing] Last lap. No pressure.", "One more. Make it count."] } } } }
+      "lines": { "last_lap": ["[teasing] Last lap. No pressure.", "Final lap! Make it count."], "overtake": ["Coming through!"] } } } }
 
 A tag in brackets at the start of a line is acting for that line alone. Brackets are never shown or compared."""
 import difflib, hashlib, json, os, re, subprocess, sys
@@ -57,6 +59,19 @@ def match(a, b):
     return difflib.SequenceMatcher(None, words(a), words(b), autojunk=False).ratio()
 
 
+def spellings(doc, text):
+    """The text as written, with its names as they are sent to the voice, and as the recogniser is known to write them."""
+    out = [text]
+    for name, v in (doc.get("names") or {}).items():
+        v = {"say": v} if isinstance(v, str) else v; at = re.compile(rf"\b{re.escape(name)}\b", re.I)
+        if at.search(text): out += [at.sub(lambda m: w, t) for t in list(out) for w in [v.get("say"), *v.get("heard", [])] if w]
+    return out
+
+
+def agree(doc, text, heard): return max(match(t, heard) for t in spellings(doc, text))
+def doubled(doc, text, heard): return any(said_twice(t, heard) for t in spellings(doc, text))
+
+
 def said_twice(text, heard):
     """The heard text holds the whole written text twice, or one of its phrases more often than written."""
     w, h = (f" {words(t)} ".replace(" ", "  ") for t in (text, heard))              # doubled, so that neighbours do not share one
@@ -83,6 +98,7 @@ def read_script(path):
         for cue, texts in s["lines"].items():
             if not isinstance(texts, list) or not all(isinstance(t, str) and plain(t) for t in texts):
                 sys.exit(f"{path}: {name}.{cue} must be a list of texts with words in them")
+    if not all(isinstance(v, (str, dict)) for v in (doc.get("names") or {}).values()): sys.exit(f"{path}: \"names\" needs for each name how it sounds, or {{\"say\": ..., \"heard\": [...]}}")
     names = {}
     for l in get_lines(doc):
         n = file_name(l)
@@ -99,8 +115,12 @@ def get_lines(doc, speakers=None, cues=None):
 
 
 def prompt(doc, l):
-    """[how this person always speaks, how this line is meant] text"""
-    d = doc["speakers"][l.speaker].get("direction", "").strip()
+    """[how this person always speaks, how this line is meant] text, its names as they sound"""
+    d = doc["speakers"][l.speaker].get("direction", "").strip(); tag, said = re.match(r"(\s*(?:\[[^\]]*\])?)(.*)", l.text, re.S).groups()
+    for name, v in (doc.get("names") or {}).items():
+        v = v if isinstance(v, str) else v.get("say")
+        if v: said = re.sub(rf"\b{re.escape(name)}\b", lambda m: v, said)
+    l = l._replace(text=tag + said)
     m = re.match(r"\s*\[([^\]]+)\]\s*(.*)", l.text, re.S)
     if not d: return l.text.strip()
     return f"[{d}, {m[1]}] {m[2]}" if m else f"[{d}] {l.text.strip()}"
