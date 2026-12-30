@@ -16,7 +16,9 @@ maps: every mesh of --low takes only from the meshes of --high that belong to it
                    Taken from the nearest corner and never blended, so the values stay exact
     OUT_bake.json  what was baked, texels without a hit per part, direction of green
 --high takes several files, .glb (compressed ones do not work) or .ply; a .ply is one part named after the file.
-Rays start --distance outside the low mesh and look inwards; faces that look the other way are passed. --rays smooth (default, no
+Rays start --distance outside the low mesh and look inwards; faces that look the other way are passed. A ray that starts inside the
+dense part (in the next finger, when the gap is narrower than --distance) counts only if it lands within a quarter of --distance of the
+game mesh, otherwise it is no hit: occlusion and edges come from the neighbours, the normal stays flat; the report says how many. --rays smooth (default, no
 gaps at hard edges), face (no skew on flat boards), or a direction such as 0,-1,0 for relief that was drawn from the front.
 --over 2 takes four rays per texel: use it when fine lines crawl.
 
@@ -281,24 +283,33 @@ def maps(a):
         which = np.full(len(f), -1, np.int32)
         where = np.zeros(len(f), np.int64)
         spot = np.zeros((len(f), 3))
+        began, dropped = 0, 0
         from mathutils import Vector
         for i in range(len(f)):
             d = Vector(-R[i])
-            best = None
-            for j in pairs[n]:
-                start = Vector(P[i] + R[i] * dist)
+            best, lost, start0 = None, False, Vector(P[i] + R[i] * dist)
+            first = [trees[j].ray_cast(start0, d, 2 * dist) for j in pairs[n]]
+            near = min((h for h in first if h[0] is not None), key=lambda h: h[3], default=None)
+            inner = near is not None and near[1].dot(d) > 0        # leaves before it enters: the start lies inside. Asked of all pieces together, one material alone is an open shell
+            for h, j in zip(first, pairs[n]):
+                start = start0
                 left = 2 * dist if best is None else best[0]
                 gone = 0.
-                for _ in range(4):
-                    h = trees[j].ray_cast(start, d, left - gone)
-                    if h[0] is None: break
+                for turn in range(4):
+                    if turn: h = trees[j].ray_cast(start, d, left - gone)
+                    if h[0] is None or gone + h[3] > left: break
                     gone += h[3]
                     if h[1].dot(Vector(face[i])) > 0:
+                        if inner and abs(gone - dist) > dist / 4:
+                            lost = True
+                            break
                         best = (gone, j, h[2], h[0])
                         break
                     start = h[0] + d * 1e-5
                     gone += 1e-5
             if best: which[i], where[i], spot[i] = best[1], best[2], best[3]
+            began += inner
+            dropped += lost and best is None
         ok = which >= 0
         hn = np.zeros((len(f), 3))
         hv = np.zeros((len(f), 5))
@@ -335,8 +346,10 @@ def maps(a):
         hasid[to[k]] = True
         bpy.data.objects.remove(o)
         r = report.setdefault(m.name, dict(texels=int(len(f)), missed=round(float(1 - ok.mean()) if len(f) else 1., 5), parts=[D[j][0]
-                for j in pairs[n]], no_hit_on=[D[j][0] for j in pairs[n] if not (which == j).any()], distance=dist))
-        print(f":{m.name}: {len(f)} rays, {100 * r['missed']:.2f} % without a hit, from {len(pairs[n])} dense parts" + (f", never met: {', '.join(r['no_hit_on'][:6])}" if r["no_hit_on"] else "") + f", {time.time() - t1:.0f} s")
+                for j in pairs[n]], no_hit_on=[D[j][0] for j in pairs[n] if not (which == j).any()], distance=dist,
+                began_inside=round(began / max(len(f), 1), 5), of_these_no_hit=int(dropped)))
+        print(f":{m.name}: {len(f)} rays, {100 * r['missed']:.2f} % without a hit, from {len(pairs[n])} dense parts" + (f" ({len(r['no_hit_on'])} of them are not in this piece: {', '.join(r['no_hit_on'][:6])})" if r["no_hit_on"] else "")
+              + (f", {100 * r['began_inside']:.1f} % began inside the dense part, {dropped} of them no hit" if began else "") + f", {time.time() - t1:.0f} s")
     z = a.size
     good = (hits > 0).reshape(z, z)
     mask = used.reshape(z, z)
