@@ -1,6 +1,6 @@
 # From a borrowed clip to arms that hold
 
-Contents: where the work happens / measure the source / no clip exists / body / weapon / things fixed to the world / the edge / timing / way A: arms priced frame by frame / way B: moving the weapon in finished clips / when it does not fit / runs / loops / sitting / big, broad and armoured figures / the second hand in the game / if we started again
+Contents: where the work happens / measure the source / no clip exists / body / weapon / things fixed to the world / the edge / when the edge will not come right / timing / way A: arms priced frame by frame / way B: moving the weapon in finished clips / when it does not fit / runs / loops / sitting / big, broad and armoured figures / the second hand in the game / if we started again
 
 All numbers at 30 frames a second. Lengths for a figure near 1.80 m.
 
@@ -57,6 +57,16 @@ The owner of a game asked about a finished sword clip: "is he really slicing, or
 - Hammer, axe, pick, racket: the same with the striking face. Thrusts are exempt. An oar in the water wants the flat.
 - **Measure** with `scripts/edge.py`, each hand for itself: under 20 degrees at the hit is good, over 30 a fault; more than 25 degrees of roll in one frame is a flip one can see. The same error through the whole blow is one wrong turn in the socket or grip, and the script says how far. An error that changes needs the clip solved again.
 - **Look** along the way of the cut: from there a blade that cuts is a thin line, one that slaps is a board. Try it on `cut_flat` in `demo/cuts.glb`: `clip_sheet.py` and `clip_limits.py` find nothing wrong with it.
+
+## When the edge will not come right
+
+A blade that slaps is seldom a roll fault. The path of the blade does not fit the hands, so any roll that would save the edge breaks a wrist. Ask three questions with a small search each, before you key anything. Each one sets the weapon on a grid of candidates, solves both arms for it and prints a price per cell (elbows, wrists, weapon in the body):
+
+1. **In which plane can this body cut?** A blade needs no roll of its own while it moves in one flat circle with the edge lying in that circle. Take the finished body of the clip, lay many such circles through the wanted direction of contact and price every frame. One heavy two-handed blow cost 0 to 5 with one slope and 60 to 90 with the mirrored one. If every plane is dear, the body is wrong: another source clip is quicker than any repair.
+2. **Where may the cut stop?** A blow that ends in the ground or in a held pose needs an end the arms can hold. Price end directions and places of the fists at the frame of the hit. For our big sword that was not the middle in front of the body but about 15 degrees towards the side of the leading hand, fists 60 to 70 cm ahead. Fix the tip there for a few frames and let the body follow.
+3. **Where may the blade go before and after?** Many clips cut cleanly and flip in the wind-up or on the way back. Carry the edge from one end of the cut, on the short way, to a grid of other directions. The prices are a map; lay the keys of wind-up and way back through its low places. When the hands come up again, let the blade rise steeply first, so that the pommel points down and not into the belly.
+
+The order that worked: body (feet, hips, how far the chest turns), plane, end, wind-up and way back, one smooth curve for the roll with four or five keys, arms last. On three blows of one swordsman the edge went from 25 to 63 degrees off on average to between 1 and 9. The maps know neither speed nor jumps, so the finished clip still goes through every check.
 
 ## Timing
 
