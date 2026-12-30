@@ -23,6 +23,7 @@ Leave out `-g` to install into the current project only.
 | [`game-concept-art`](skills/game-concept-art/SKILL.md) | Pictures one can model from: turnarounds, close-ups, style sheets, icons |
 | [`game-blender-characters`](skills/game-blender-characters/SKILL.md) | Characters and creatures sculpted in Blender by script |
 | [`game-blender-props`](skills/game-blender-props/SKILL.md) | Props, weapons, modular buildings and plants in Blender |
+| [`game-rigging-animation`](skills/game-rigging-animation/SKILL.md) | Skeletons, weights, cloth, clips, retargeting, import |
 | [`game-sound-design`](skills/game-sound-design/SKILL.md) | Effects, ambience and music from real recordings |
 | [`game-voice-lines`](skills/game-voice-lines/SKILL.md) | Announcer and character voices, from casting to the mix |
 | [`game-levels-lighting`](skills/game-levels-lighting/SKILL.md) | Zones, ground, set dressing and light |
@@ -31,7 +32,6 @@ Leave out `-g` to install into the current project only.
 
 ## Still being written
 
-- `game-rigging-animation`: Skeletons, weights, cloth, clips, retargeting, import
 - `game-vfx`: Effects: shapes, timing, layers, readability, cost
 - `unreal-game-engineering`: Rules, tests, bots, network, builds, packaging and speed in Unreal
 
