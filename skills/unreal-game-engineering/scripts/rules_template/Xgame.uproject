@@ -1,0 +1,10 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "XENGINE",
+	"Category": "",
+	"Description": "",
+	"Modules": [
+		{ "Name": "XgameRules", "Type": "Runtime", "LoadingPhase": "Default" },
+		{ "Name": "Xgame", "Type": "Runtime", "LoadingPhase": "Default" }
+	]
+}

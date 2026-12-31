@@ -30,10 +30,7 @@ Leave out `-g` to install into the current project only.
 | [`game-levels-lighting`](skills/game-levels-lighting/SKILL.md) | Zones, ground, set dressing and light |
 | [`game-ui`](skills/game-ui/SKILL.md) | Screens, HUD, icons, frames, fonts, sizes |
 | [`game-combat-feel`](skills/game-combat-feel/SKILL.md) | Camera, hits, telegraphs, deaths, feedback |
-
-## Still being written
-
-- `unreal-game-engineering`: Rules, tests, bots, network, builds, packaging and speed in Unreal
+| [`unreal-game-engineering`](skills/unreal-game-engineering/SKILL.md) | Rules, tests, bots, network, builds, packaging and speed in Unreal |
 
 Each folder has a `SKILL.md`, and where needed `references/` (depth), `scripts/` (tools, mostly Python) and
 `evals/cases.md` (orders to try the skill on).
