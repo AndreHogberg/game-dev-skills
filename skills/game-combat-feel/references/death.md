@@ -15,6 +15,7 @@ Body, effects and sound of a death must share **one** number for "now the body g
 The clip gives the *acting* of the first moment, the ragdoll the contact with the ground. Change over after 0.12 to 0.3 s for monsters, 0.55 s for heroes, and hand the velocity over.
 
 - At most 8 ragdolls at a time; the rest finish the clip. Nobody counts them.
+- Which death is played must not depend on what a *different* figure happens to own. Our two bosses had one death clip each; the game looks for "falls backwards" when the blow comes from the front, did not find it, and borrowed it from a figure with a similar weapon. For days nobody saw the death made for them, and one of us had even approved the borrowed one. Rule: a clip of the figure's own beats a better fitting borrowed one, and the test gallery prints what was borrowed.
 - Look at the last frame of every death clip on *your* figures. Of four ready-made clips three ended with the body in the air: hip at 31 to 34 cm above the floor, where a lying adult has it at 11 to 14; made for figures with other proportions.
 - Two that fall at the same place lie through each other. A thrown body mostly solves it. We have not built more.
 
@@ -32,6 +33,7 @@ If capes, beards and hair are moved by springs, the dead need other numbers than
 | Beard or braid stands up | pull to the rest pose far stronger than weight | on the dead no pull to the rest pose at all, only weight |
 | Beard falls over the face | falls freely | aim it at the chest, and keep chest and neck as an obstacle |
 | Strands beside the head stick out | a chain of a *single* bone: the direction of the cloth was taken from the way to the parent bone, which leads sideways or up (67 to 128 degrees wrong, measured) | a lone bone hangs straight down in the rest pose; this improved the living as well |
+| After a fast turn the end of a cape lies in front and the knee comes through it (the living) | the limit was an angle to the rest direction only, which allows every side | add a second limit: measured from its root, the cape may not get further than about a fifth of its length to the front of the *chest*; soft, not a wall. Obstacles for the legs alone do not help, the cloth passes beside them |
 | Nothing helps | the code never runs | once physics owns the body, the animation update may be skipped; look for a sign of life in the log first |
 
 ## 5 Clearing up

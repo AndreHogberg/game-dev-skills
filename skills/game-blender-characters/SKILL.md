@@ -61,6 +61,8 @@ On a phone the same picture is some 7 cm high: 130 of 1080 lines are 8 mm. Forms
 
 Steps 2 (crowd picture first) and 6 (poses) and the list "What good looks like" hold for both.
 
+**A third way: the base from a picture-to-3D service**, cut, paint and rig by you. Good for people in clothes, weak in hands. If the owner has such a service or asks for it: `references/generated-base.md` first.
+
 **Small in the field, large in the dialogue** is the usual conflict, and it has to be decided aloud, because it multiplies the work by twenty:
 
 - *The largest picture decides mesh and texture, the smallest one decides the forms.* So: the long way with 8 to 12 thousand triangles and one 2048 sheet; hat, belly, hands and colour patches as large as the *field* needs them; every round judged in both pictures. One figure is enough for both: the finished lady thinned to 2,500 triangles, a matter of seconds, could not be told from the full one in the field (what breaks first: `mesh-uv-bake.md`).

@@ -82,6 +82,7 @@ Hit stop gives weight because the eye gets time to see the contact. In a game wi
 - **The two concerned** may stand still for 30 to 55 ms, *in the picture* of whoever deals or takes the blow. Everything else runs on, also warnings and projectiles.
 - **The whole picture** almost never. Two exceptions: the one biggest combination of the game (60 ms) and one's own death (120 ms; nobody is playing on in it). Never for criticals or kills: in a good moment they come three a second, and the player's own steps stutter.
 - Never let stops add up: after one, a pause of six times its length.
+- **Quick streams of light blows: no stop at all.** Our owner felt them as slowness and had them removed; the other signs of the hit carried it alone (`references/hits.md`, section 5).
 
 Single player, slow, few enemies: whole-picture stops are fine and strong. Details and other genres: `references/hits.md`.
 
@@ -129,6 +130,7 @@ How it *feels* can only be said by somebody who plays. Give them five numbers th
 | The better the flash, the worse the flinch | the white hides exactly the movement that tells the blow | first push alone, then add flash until it helps and not further |
 | The hero is gone in the moment he is hit | the whole body changes colour, among enemies of that colour | body keeps its colours; edge, camera, voice, number tell it |
 | A pack hit by a whirl flickers | full reaction for every tick | weaken repeats, no restart of a flash within 0.2 s unless the new one is a quarter stronger |
+| "The attacks feel slow", though there are three a second | stops, held wind-ups and rests between the blows | no stop for light blows; blows as one loop (`game-rigging-animation`, `references/natural-and-fast.md`) |
 | Game stutters when one plays well | whole-picture stop on every critical and kill | stop only the two concerned |
 | The picture jumps when one blow hits many | shake and knock per victim | one per swing, one direction, others add a little, fixed limit |
 | Clicks miss after a hit | camera knock above about 10 pixels at 720 lines | limit it; ours: 14 cm at the target |

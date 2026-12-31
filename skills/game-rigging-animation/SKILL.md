@@ -1,13 +1,13 @@
 ---
 name: game-rigging-animation
-description: Rigs and animates game figures by script, above all so that hands truly hold what they hold and arms and weapons stay out of the body - reference, handle, grip, weights, borrowed clips, solving arms, checking with pictures and numbers, into the engine. Use it when somebody says "the arm goes through her back", "the spear looks weird", "he doesn't really hold the sword", "the hands float", "the elbow flips", "the flat of the blade hits", "make this model move" or "put this animation on my character". Not for building the figure or its hands (game-blender-characters), the weapon model (game-blender-props) or hit reactions and camera (game-combat-feel).
+description: Rigs and animates game figures by script, above all so that hands truly hold what they hold and arms and weapons stay out of the body - reference, handle, grip, weights, borrowed clips, solving arms, checking with pictures and numbers, into the engine. Use it when somebody says "the arm goes through her back", "the spear looks weird", "he doesn't really hold the sword", "the hands float", "the elbow flips", "the shoulder looks dislocated", "the wrist looks broken", "the swings feel slow", "the flat of the blade hits", "make this model move" or "put this animation on my character". Not for building the figure or its hands (game-blender-characters), the weapon model (game-blender-props) or hit reactions and camera (game-combat-feel).
 ---
 
 # Rigging and animation, hands first
 
 You have no hands and cannot watch a film. Both can be replaced: hands by references and measuring, watching by many still pictures with numbers burnt in. This skill says how.
 
-It comes from one action game seen from above (16 m away, 53 degrees down) with heroes of 1.75 to 1.95 m and monsters up to 3.3 m, built with Python, Blender 5.3 and Unreal 5.9. The owner's hardest words were about hands: an arm that goes through a back, a spear that looks weird. The way below cured a spear, a two-handed sword and a giant's polearm on three very different bodies, in our own sheets and, as far as they were in, in engine films. **Nobody outside the team has judged the new clips yet**, and not every weapon has gone the whole way.
+It comes from one action game seen from above (16 m away, 53 degrees down) with heroes of 1.75 to 1.95 m and monsters up to 3.3 m, built with Python, Blender 5.3 and Unreal 5.9. The owner's hardest words were about hands: an arm that goes through a back, a spear that looks weird. The way below cured a spear, a two-handed sword and a giant's polearm on three very different bodies, in our own sheets and, as far as they were in, in engine films. A second round put two new figures with one sword through the hands of the same owner; what they saw in seconds and our checks had missed is in `references/natural-and-fast.md`. **Read that page before you show a figure to anybody.**
 
 Words: "weapon" is anything long that is held: a spear, a broom, a guitar, a steering wheel, an oar. "Shaft" is where the hand goes. "Contact" is the moment a movement was made for: the hit, the racket on the ball, the key in the lock.
 
@@ -138,6 +138,10 @@ At 30 frames a second, for a figure of 1.80 m. Where they come from matters: "se
 | Blow without force | Strike smoothed; or contact too late in the clip | Smooth blows by 1.2 frames, idles by 2.2; three to four frames of strike |
 | Skin like a duck's foot between spread fingers | Weights shared by neighbouring fingers, or too little mesh there | Each side to its own finger; more mesh. Limit: an edge pulled by 3 % of the hand's length |
 | One looks into an empty cuff | Wrist bends, sleeve stays | Forearm further into the cuff, a floor inside the tube |
+| "The shoulder looks dislocated" | Collarbone stays behind, elbow too high while standing, or the bend spread over 25 cm | `references/natural-and-fast.md` |
+| "The wrist is broken" | The handle stands at 90 degrees in the fist | Handle diagonally over the palm; roll the forearm, bend the wrist last |
+| "The swings feel slow", though there are many | Places in which the blade hardly moves | Two cuts as one closed loop at an even pace; plot the speed of the tip |
+| Every pose is clean, in the game the blade goes through the back | It hops through between two poses | Test five places between every two |
 | Seen from above only hair | Head follows a leaning chest | Head up by 14 degrees plus a third of the lean |
 
 ## References and scripts
@@ -147,6 +151,7 @@ At 30 frames a second, for a figure of 1.80 m. Where they come from matters: "se
 | `references/holding.md` | step 1 and 2: how things are held, handle sizes, free sources and licences |
 | `references/grips.md` | step 4: solving fingers and thumb, reading the cut, finger weights |
 | `references/arms-and-weapon.md` | step 5 to 7: source table, retargeting, solver, runs, broad figures |
+| `references/natural-and-fast.md` | before anybody sees the figure: shoulder, wrist, blows that feel fast, places between poses, capes |
 | `references/free-hands.md` | claws, spells, gestures, reactions, borrowed arms |
 | `references/seeing.md` | step 8: sheets, scores, what each check misses, second eyes |
 | `references/skeleton-weights-cloth.md` | step 3: joints, weights, stiff parts, cloth chains; has open gaps |

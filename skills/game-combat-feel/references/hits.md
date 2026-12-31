@@ -62,6 +62,7 @@ Damage over time (poison, fire) gets no push at all and only a breath of a flash
 - Only striker and victim, and only for whoever deals or takes the blow. A bystander sees two figures move on normally.
 - What must run on in a stop: the clock, warnings, projectiles, music, the player's input. What may stand still: the two bodies, their trail, the contact effect.
 - An input that arrives during the stop must not be lost. Keep it for a tenth of a second.
+- **An owner may not want any of it.** In the same game, after the blows had become a quick loop of cuts, ours asked twice for faster attacks and then said: "Remove the on-hit part of the animation. Just fluid motion all around." With three blows a second a stop of 30 ms on each is a tenth of the time, and it falls on the most beautiful part of the swing. We took out every stop and kept flash, sparks, push, flinch, number and sound; the hit can still be read in the sheets. Rule of thumb since then: stops for slow, single, heavy blows; none for a stream of light ones. Make it one switch and show both.
 
 Whole picture: only where nobody loses anything by it. We kept 60 ms for the largest combination and 120 ms for one's own death, with a rest of six times the length after each.
 
