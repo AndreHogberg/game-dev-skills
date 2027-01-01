@@ -165,6 +165,7 @@ You can measure a sound but not hear it. That finds most faults of craft and non
 | `check.py stack` | nine at once are too loud | whether it is chaos |
 | `check.py heard` | which event of a scene is swallowed by engine, ambience and neighbours, and in which band it would have room | whether one *notices* it |
 | `ears.py` (CLAP, Whisper) | "sounds like water although it should be fire", speech inside a grunt | anything under 0.5 s, all quality |
+| a blind test with a language model that takes audio | a sound that says the wrong thing: a dodge that reads as a blow, a crossbow that reads as steel on steel. Works for short sounds too | quality; whether it annoys |
 
 How to read numbers and pictures, what each complaint of an owner usually means, how to use a film or a game as a reference, and what the models get wrong: `references/checking-without-ears.md`.
 
@@ -197,6 +198,8 @@ Every line happened to us or in the trial.
 |---|---|---|
 | The hit feels late although the code is right | silence or a soft start before the hit in the file | cut at 34 dB under the peak; first strong moment at 5 ms (`align='hit'`) |
 | The swing sounds after the blow | its loudest moment sits anywhere | fix it at 70 ms in all swings and start the sound 70 ms before contact (`align='peak'`) |
+| A dodge or a near miss sounds like being hit | the whoosh was aligned like a hit: its approach is cut off, it begins at its loudest moment | `align='peak'` at 70 to 90 ms, nothing under 250 Hz; only what touches something begins with its peak |
+| A spell or a light bow sounds like clashing steel | glass splinters, bare sparks or the latch sit on a hard onset | fire, air or string first; splinters and sparks 50 ms later and 9 dB down |
 | A boss's roar comes a second after his mouth opens | a deliberate quiet lead-in nobody was told about | `peak_ms` in the table tells it; write lead-ins into `notes` |
 | Explosion is loud and still weak | its body is louder than its crack, 80 ms late | saturate and compress the body, 6 dB under; build the crack from 3 or 4 short transients; measure when the loudest moment is |
 | No weight on a laptop | over half of the energy under 150 Hz | shelf −5 dB at 110 Hz, bell +4 dB at 340 Hz, high-pass at 85 |

@@ -41,6 +41,18 @@ CLAP compares a sound with descriptions, Whisper writes down words. We used both
 - Not useful: anything shorter than 0.5 s, ice against gravel against slime, metal against glass, and every question of quality. Dull sounds become "underwater", which is often a fair hint at missing treble.
 - Whisper answers with a phrase even to wind ("So, we're going to go ahead and take a look at this"). When a grunt "contains words", run a sound that certainly has none; if similar phrases come, ignore both.
 
+## A blind test with a model that hears
+
+Some language models accept wav files and really hear them (we used Gemini through its command line; ask for the audio to be opened as a file, and forbid programs, otherwise it may compute instead of listen). It is the best second opinion we found for the one question that matters most: **does the sound say what happened?** Four of our four newest sounds failed it although every measurement was fine.
+
+1. Six to nine files with neutral names (`x1.wav`), each with three or four variations and pauses between them. Mix in sounds you are sure of, the old version beside the new one, and **one silent file as a trap**: a model that describes it is not listening, and the whole answer goes in the bin.
+2. Force a choice: one word per file from a closed list of events that could be confused (whoosh, thud, zap, release, clash, burst), how sure, one plain sentence.
+3. Ask twice, in another order, in a new conversation. **Count only what comes twice.**
+4. Change the recipe, test again with the old version still in it. Three rounds were enough for us.
+
+What it is not good for: its marks for quality hardly move, and it calls untouched recordings "synthetic" and "filtered noise". Once it took a bow for a heavy crunch. It replaces nobody's ears; say "recognised correctly in a blind test, not yet heard by a person".
+Send only the files with neutral names, nothing about the project, and only if the owner allows that service.
+
 ## Using a film or a game as a reference
 
 **We have not worked this way ourselves**; the method is common practice, the legal line is plain, and the tool is tested only on our own files.
